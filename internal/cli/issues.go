@@ -1,12 +1,11 @@
 package cli
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/spf13/cobra"
 
-	"github.com/iAbasekeme/RepoScope/internal/github"
+	"github.com/iAbasekeme/RepoScope/internal/insights"
 	"github.com/iAbasekeme/RepoScope/internal/render"
 	"github.com/iAbasekeme/RepoScope/internal/repoid"
 )
@@ -42,39 +41,12 @@ shown instead.`,
 				return &repoError{repo: id.String(), err: err}
 			}
 
-			type countResult struct {
-				n   int
-				err error
-			}
-			countCh := make(chan countResult, 1)
-			go func() {
-				n, err := a.client.CountOpenIssues(ctx, id.Owner, id.Name)
-				countCh <- countResult{n, err}
-			}()
-
-			issues, err := a.client.ListOpenIssues(ctx, id.Owner, id.Name, limit)
+			rep, err := insights.Issues(ctx, a.client, id, repo, limit, func(err error) string {
+				msg, _ := a.describe(err)
+				return msg
+			})
 			if err != nil {
 				return &repoError{repo: id.String(), err: err}
-			}
-			cr := <-countCh
-
-			rep := render.IssuesReport{
-				Repository: repo.FullName,
-				Issues:     make([]render.IssueSummary, 0, len(issues)),
-			}
-			for _, is := range issues {
-				rep.Issues = append(rep.Issues, render.SummarizeIssue(is))
-			}
-			if cr.err == nil {
-				rep.OpenIssues, rep.Exact = cr.n, true
-			} else {
-				rep.OpenIssues = repo.OpenIssues
-				if errors.Is(cr.err, github.ErrRateLimited) {
-					rep.CountNote = "search API rate limit reached; exact issue count (excluding PRs) unavailable"
-				} else {
-					msg, _ := a.describe(cr.err)
-					rep.CountNote = "exact issue count unavailable: " + msg
-				}
 			}
 
 			if a.jsonOut {

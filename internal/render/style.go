@@ -17,15 +17,17 @@ func NewStyler(w io.Writer, noColor bool) Styler {
 	if noColor || os.Getenv("NO_COLOR") != "" || os.Getenv("TERM") == "dumb" {
 		return Styler{}
 	}
-	f, ok := w.(*os.File)
+	return Styler{Enabled: IsTerminal(w)}
+}
+
+// IsTerminal reports whether v is an *os.File attached to a terminal.
+func IsTerminal(v any) bool {
+	f, ok := v.(*os.File)
 	if !ok {
-		return Styler{}
+		return false
 	}
 	fi, err := f.Stat()
-	if err != nil || fi.Mode()&os.ModeCharDevice == 0 {
-		return Styler{}
-	}
-	return Styler{Enabled: true}
+	return err == nil && fi.Mode()&os.ModeCharDevice != 0
 }
 
 func (s Styler) wrap(code, str string) string {

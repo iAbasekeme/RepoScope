@@ -18,31 +18,71 @@ Archived       no              no              no
 * open issues include pull requests
 ```
 
-## Install
+## Getting Started
 
 Requires Go 1.26+.
 
+### Build and run from source
+
 ```sh
-go install github.com/iAbasekeme/RepoScope/cmd/reposcope@latest
-# or, from a clone:
-make build          # -> ./bin/reposcope
+git clone https://github.com/iAbasekeme/RepoScope.git
+cd RepoScope
+make build
 ```
 
-## Usage
+Start the interactive terminal UI:
+
+```sh
+./bin/reposcope ui
+```
+
+Or run a one-off CLI command:
+
+```sh
+./bin/reposcope repo golang/go
+```
+
+### Install globally
+
+To run `reposcope` from any directory (requires `~/go/bin` in your `PATH`):
+
+```sh
+make install
+# or without cloning:
+go install github.com/iAbasekeme/RepoScope/cmd/reposcope@latest
+```
+
+Then start the app with:
+
+```sh
+reposcope ui
+```
+
+## How to Use
 
 | Command | Description |
 |---|---|
+| `reposcope ui [owner/name...]` | Launch the interactive terminal UI (Overview, Issues, Compare tabs + live quota bar) |
 | `reposcope repo <owner/name>` | Description, stars, forks, watchers, language, license, topics, dates, size |
 | `reposcope issues <owner/name> [-n 10]` | Exact open-issue count (PRs excluded) and the most recent open issues |
 | `reposcope compare <repo> <repo> [...]` | Compare 2–10 repositories side by side, with the leader in each metric highlighted |
 | `reposcope rate-limit` | Show your remaining API quota and when it resets (this check uses no quota) |
-| `reposcope ui [owner/name...]` | Launch the interactive terminal UI (Overview, Issues, Compare tabs + live quota bar) |
 
 Repositories can be given as `owner/name`, `github.com/owner/name`, or a full URL such as `https://github.com/owner/name/issues`.
 
+### CLI examples
+
+```sh
+reposcope repo golang/go                                    # repository overview
+reposcope repo https://github.com/spf13/cobra --json        # JSON output
+reposcope issues spf13/cobra -n 5                           # 5 most recent open issues
+reposcope compare gin-gonic/gin labstack/echo gofiber/fiber # side-by-side comparison
+reposcope rate-limit                                        # check remaining API quota
+```
+
 ### Interactive UI
 
-Launch a full-screen terminal UI with `reposcope ui`:
+Launch the full-screen terminal UI with `reposcope ui` (or `reposcope tui`):
 
 ```sh
 reposcope ui                                  # start with an empty search prompt
@@ -50,15 +90,14 @@ reposcope ui iAbasekeme/RepoScope             # open directly on Overview
 reposcope ui gin-gonic/gin labstack/echo      # open directly in Compare
 ```
 
-Keybindings:
+Once open:
 
-- `/` or `i` — focus the repository input bar (`Enter` submits, `Esc` cancels)
-- `1`, `2`, `3` or `Tab` — switch between **Overview**, **Issues**, and **Compare**
-- `j` / `k` or `↑` / `↓` — scroll open issues
-- `c` — add the current repository to Compare
-- `h` / `l` or `←` / `→` — select a repository in Compare; `d` removes it, `x` clears all
-- `r` — refresh the active tab and API quota
-- `q` or `Ctrl+C` — quit
+1. Press `/` (or `i`) to focus the search bar, type `owner/name` (or paste a GitHub URL), and press `Enter`.
+2. Switch tabs with `1` (**Overview**), `2` (**Issues**), `3` (**Compare**), or `Tab`.
+3. On **Overview**, press `c` to add the current repository to **Compare**.
+4. On **Issues**, scroll with `j`/`k` or `↑`/`↓` to inspect issue details and links.
+5. On **Compare**, press `/` to add more repositories (space-separated works too), `h`/`l` or `←`/`→` to select a repo, `d` to remove it, or `x` to clear all.
+6. Press `r` to refresh the active tab and quota, or `q` / `Ctrl+C` to quit.
 
 ### Global flags
 

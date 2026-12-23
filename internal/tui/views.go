@@ -128,9 +128,10 @@ func (m model) renderOverview() string {
 	b.WriteString(cards + "\n\n")
 
 	// Metadata table
+	dimFn := styleFn(m.st.dim)
 	t := render.Table{Indent: "  ", Gap: 3}
 	kv := func(k, v string) {
-		t.AddRow(render.Cell{Text: k, Style: m.st.dim.Render}, render.Plain(v))
+		t.AddRow(render.Cell{Text: k, Style: dimFn}, render.Plain(v))
 	}
 	kv("Language", orDash(r.Language))
 	kv("License", licenseName(r.License))
@@ -283,7 +284,9 @@ func (m model) renderCompare() string {
 		for _, r := range repos {
 			headers = append(headers, r.FullName)
 		}
-		t := render.Table{Headers: headers, HeaderStyle: m.st.bold.Render, Gap: 3}
+		dimFn := styleFn(m.st.dim)
+		boldGreenFn := styleFn(m.st.boldGreen)
+		t := render.Table{Headers: headers, HeaderStyle: styleFn(m.st.bold), Gap: 3}
 
 		numeric := func(label string, get func(*github.Repo) int, highlight bool) {
 			vals := make([]int, len(repos))
@@ -291,18 +294,18 @@ func (m model) renderCompare() string {
 				vals[i] = get(r)
 			}
 			best := leaders(vals, highlight)
-			row := []render.Cell{{Text: label, Style: m.st.dim.Render}}
+			row := []render.Cell{{Text: label, Style: dimFn}}
 			for i, v := range vals {
 				c := render.Plain(render.Count(v))
 				if best[i] {
-					c.Style = m.st.boldGreen.Render
+					c.Style = boldGreenFn
 				}
 				row = append(row, c)
 			}
 			t.AddRow(row...)
 		}
 		text := func(label string, get func(*github.Repo) string) {
-			row := []render.Cell{{Text: label, Style: m.st.dim.Render}}
+			row := []render.Cell{{Text: label, Style: dimFn}}
 			for _, r := range repos {
 				row = append(row, render.Plain(get(r)))
 			}
@@ -322,11 +325,11 @@ func (m model) renderCompare() string {
 			pushes[i] = int(r.PushedAt.Unix())
 		}
 		best := leaders(pushes, true)
-		row := []render.Cell{{Text: "Last push", Style: m.st.dim.Render}}
+		row := []render.Cell{{Text: "Last push", Style: dimFn}}
 		for i, r := range repos {
 			c := render.Plain(render.Ago(r.PushedAt, now))
 			if best[i] {
-				c.Style = m.st.boldGreen.Render
+				c.Style = boldGreenFn
 			}
 			row = append(row, c)
 		}
@@ -396,6 +399,10 @@ func (m model) renderStatusBar() string {
 
 	line := m.st.help.Render(help) + "   " + quota
 	return m.st.statusBar.Width(m.width).Render(line)
+}
+
+func styleFn(s lipgloss.Style) func(string) string {
+	return func(str string) string { return s.Render(str) }
 }
 
 func orDash(s string) string {

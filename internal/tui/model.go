@@ -135,6 +135,16 @@ type model struct {
 }
 
 func newModel(ctx context.Context, cfg Config) model {
+	if cfg.Output == nil {
+		cfg.Output = os.Stdout
+	}
+	if cfg.Now == nil {
+		cfg.Now = time.Now
+	}
+	if cfg.Describe == nil {
+		cfg.Describe = func(err error) string { return err.Error() }
+	}
+
 	ti := textinput.New()
 	ti.Placeholder = "owner/name or https://github.com/owner/name"
 	ti.CharLimit = 200

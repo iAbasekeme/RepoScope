@@ -274,7 +274,7 @@ func leaders(vals []int, highlight bool) []bool {
 
 // RateLimitReport is the JSON shape of the rate-limit command.
 type RateLimitReport struct {
-	Authenticated bool              `json:"authenticated"`
+	Authenticated bool               `json:"authenticated"`
 	Resources     *github.RateLimits `json:"resources"`
 }
 

@@ -71,7 +71,7 @@ func (a *app) describe(err error) (string, int) {
 	case errors.Is(err, repoid.ErrInvalid):
 		var inv *repoid.InvalidError
 		if errors.As(err, &inv) {
-			return inv.Error() + " (expected owner/name, e.g. golang/go)", ExitUsage
+			return inv.Error() + " (e.g. golang/go)", ExitUsage
 		}
 		return err.Error(), ExitUsage
 

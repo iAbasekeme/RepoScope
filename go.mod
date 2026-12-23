@@ -1,6 +1,6 @@
 module github.com/iAbasekeme/RepoScope
 
-go 1.27.5
+go 1.26.0
 
 require (
 	github.com/spf13/cobra v1.10.2

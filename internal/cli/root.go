@@ -96,6 +96,7 @@ Unauthenticated requests are limited to 60 per hour. Set GITHUB_TOKEN (or pass
 		a.newIssuesCmd(),
 		a.newCompareCmd(),
 		a.newRateLimitCmd(),
+		a.newUICmd(),
 	)
 	return root
 }

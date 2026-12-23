@@ -36,8 +36,29 @@ make build          # -> ./bin/reposcope
 | `reposcope issues <owner/name> [-n 10]` | Exact open-issue count (PRs excluded) and the most recent open issues |
 | `reposcope compare <repo> <repo> [...]` | Compare 2–10 repositories side by side, with the leader in each metric highlighted |
 | `reposcope rate-limit` | Show your remaining API quota and when it resets (this check uses no quota) |
+| `reposcope ui [owner/name...]` | Launch the interactive terminal UI (Overview, Issues, Compare tabs + live quota bar) |
 
 Repositories can be given as `owner/name`, `github.com/owner/name`, or a full URL such as `https://github.com/owner/name/issues`.
+
+### Interactive UI
+
+Launch a full-screen terminal UI with `reposcope ui`:
+
+```sh
+reposcope ui                                  # start with an empty search prompt
+reposcope ui iAbasekeme/RepoScope             # open directly on Overview
+reposcope ui gin-gonic/gin labstack/echo      # open directly in Compare
+```
+
+Keybindings:
+
+- `/` or `i` — focus the repository input bar (`Enter` submits, `Esc` cancels)
+- `1`, `2`, `3` or `Tab` — switch between **Overview**, **Issues**, and **Compare**
+- `j` / `k` or `↑` / `↓` — scroll open issues
+- `c` — add the current repository to Compare
+- `h` / `l` or `←` / `→` — select a repository in Compare; `d` removes it, `x` clears all
+- `r` — refresh the active tab and API quota
+- `q` or `Ctrl+C` — quit
 
 ### Global flags
 
@@ -91,6 +112,8 @@ Project layout:
 cmd/reposcope/      entrypoint
 internal/cli/       Cobra commands, error → message/exit-code mapping
 internal/github/    REST client, typed errors, rate-limit parsing
+internal/insights/  shared data-gathering logic for CLI and UI
 internal/repoid/    owner/name parsing and validation
 internal/render/    tables, colors, formatting, JSON
+internal/tui/       interactive terminal UI (Bubble Tea + Lip Gloss)
 ```

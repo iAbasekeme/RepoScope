@@ -117,6 +117,9 @@ func TestErrorsAndExitCodes(t *testing.T) {
 		{"bad flag", []string{"repo", "good/one", "--nope"}, ExitUsage, "unknown flag"},
 		{"compare too few", []string{"compare", "good/one"}, ExitUsage, "at least 2"},
 		{"compare duplicate", []string{"compare", "good/one", "GOOD/one"}, ExitUsage, "more than once"},
+		{"ui invalid repo", []string{"ui", "not-a-repo"}, ExitUsage, "invalid repository"},
+		{"ui with json", []string{"ui", "--json"}, ExitUsage, "--json cannot be used"},
+		{"ui non-tty", []string{"ui", "good/one"}, ExitUsage, "requires an interactive terminal"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
